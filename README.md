@@ -22,14 +22,12 @@ The solvers return a sequence of moves and a phase-by-phase explanation of the s
 - [Highlights](#highlights)
 - [Requirements](#requirements)
 - [Getting started](#getting-started)
-- [Running and testing](#running-and-testing)
 - [Using the application](#using-the-application)
 - [How it works](#how-it-works)
 - [Solving strategies](#solving-strategies)
 - [Benchmark](#benchmark)
 - [HTTP API](#http-api)
 - [Project structure](#project-structure)
-- [Testing](#testing)
 - [Known limitations](#known-limitations)
 - [Technology stack](#technology-stack)
 - [References](#references)
@@ -58,10 +56,10 @@ The solvers return a sequence of moves and a phase-by-phase explanation of the s
 - **SWI-Prolog 9.x or later**, available on `PATH`.
 - **Git**, to clone the repository.
 - A modern web browser.
-- **Task** to run the prepared project commands. The server and tests can also be run directly without it.
-- **Bash** for `run_tests.sh`. On Windows, Git Bash is suitable.
+- **Task**, for running the prepared project commands. Alternatively, the server and tests can be run directly.
+- **Bash**, for `run_tests.sh`. On Windows, Git Bash is suitable.
 
-Verify SWI-Prolog:
+Verify your SWI-Prolog installation:
 
 ```bash
 swipl --version
@@ -76,57 +74,23 @@ git clone https://github.com/Kaik0405/rubiklab.git
 cd rubiklab
 ```
 
-### 2. Run the tests
+### 2. Start the application
 
-Using the prepared command:
-
-```bash
-task test
-```
-
-Without Task:
-
-```bash
-bash run_tests.sh
-```
-
-### 3. Start the application
-
-Using the prepared command:
+Using the prepared project command:
 
 ```bash
 task server
 ```
 
-Without Task:
+Alternatively, start the server directly with SWI-Prolog:
 
 ```bash
 swipl -q -s prolog/server.pl -g "server:start,thread_get_message(_)"
 ```
 
-Open **http://localhost:8080** in your browser. Stop the server with `Ctrl+C` in its terminal.
+Open **http://localhost:8080** in your browser. Stop the server with `Ctrl+C` in the terminal.
 
-> **First run:** the solvers may need to generate their pruning/coordinate tables. This initial preparation can take longer than subsequent solves. Generated cache files are stored under `data/`; later runs can reuse them instead of rebuilding them.
-
-## Running and testing
-
-The project includes ready-to-use commands for the most common tasks. Run them from the repository root.
-
-### Start RubikLab
-
-```bash
-task server
-```
-
-Then open **http://localhost:8080** in your browser. Stop the server with `Ctrl+C`.
-
-If you do not have Task installed, you can start the server directly with SWI-Prolog:
-
-```bash
-swipl -q -s prolog/server.pl -g "server:start,thread_get_message(_)"
-```
-
-### Run the tests
+### 3. Run the tests
 
 Run the complete test suite:
 
@@ -134,13 +98,13 @@ Run the complete test suite:
 task test
 ```
 
-For more detailed test output:
+For more detailed output:
 
 ```bash
 task test:verbose
 ```
 
-You can also run an individual test group:
+Individual test groups can also be executed separately:
 
 ```bash
 task test:cube
@@ -159,27 +123,25 @@ task test:benchmark
 task test:server
 ```
 
-### Other useful commands
+Other useful commands:
 
 ```bash
 task check
-```
-
-Loads the cube module to check that it can be loaded successfully.
-
-```bash
 task benchmark
-```
-
-Runs the Prolog benchmark.
-
-To see the available commands:
-
-```bash
 task --list
 ```
 
-**Requirements:** SWI-Prolog 9.x or later and Task must be installed and available on `PATH`. On Windows, run the commands from a terminal where both executables are available (Git Bash is suitable).
+- `task check` loads the cube module to check that it can be loaded successfully.
+- `task benchmark` runs the Prolog benchmark.
+- `task --list` displays the available project commands.
+
+If Task is not installed, the test suite can be run directly:
+
+```bash
+bash run_tests.sh
+```
+
+**First run:** the solvers may need to generate their pruning and coordinate tables. This initial preparation can take longer than subsequent solves. Generated cache files are stored under `data/` and can be reused on later runs.
 
 ## Using the application
 
@@ -313,10 +275,6 @@ CFOP is therefore a hybrid strategy: it searches for Cross/F2L solutions and use
 
 The benchmark module runs both methods against the same generated scrambles. A fixed seed makes the input set reproducible. A warm-up can load or build tables before measuring, separating table preparation from solve time.
 
-```bash
-task benchmark
-```
-
 The benchmark reports solution length, search nodes and elapsed time. Results depend on the machine, cache state, move metric and benchmark configuration.
 
 > Numerical results are measurements from a particular run, not universal performance guarantees. Regenerate the benchmark on the machine and revision you are presenting.
@@ -381,34 +339,7 @@ rubiklab/
 ├── web/                 # index.html, style.css and app.js
 ├── data/                # Generated cache files (not versioned)
 ├── docs/                # Project documentation and assets
-└── run_tests.sh         # Test runner without Task
-```
-
-## Testing
-
-The project uses **PL-Unit**, SWI-Prolog’s unit testing framework. Tests cover individual predicates and global properties of the cube model, including:
-
-- A face turn applied four times returns the cube to its initial state.
-- A move followed by its inverse is the identity.
-- A half turn is equivalent to two quarter turns.
-- A scramble followed by its inverse restores the solved state.
-- Facelet encoding and decoding preserve valid states.
-- Invalid piece arrangements and orientation/parity violations are rejected.
-- Search tables satisfy expected properties.
-- Both solvers solve generated legal scrambles.
-- OLL/PLL recognition and solution stages behave as expected.
-- Benchmarks are reproducible for a fixed seed.
-
-Run the complete suite from the repository root:
-
-```bash
-task test
-```
-
-Or, without Task:
-
-```bash
-bash run_tests.sh
+└── run_tests.sh         # Test runner
 ```
 
 ## Known limitations
